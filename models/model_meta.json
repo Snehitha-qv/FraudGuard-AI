@@ -1,0 +1,88 @@
+{
+  "model_name": "XGBoost",
+  "threshold": 0.5,
+  "recall": 0.10833333333333334,
+  "precision": 0.06046511627906977,
+  "fpr": 0.036794171220400726,
+  "f1": 0.07761194029850747,
+  "roc_auc": 0.6745112325440195,
+  "pr_auc": 0.04973353605297352,
+  "true_negatives": 5288,
+  "false_positives": 202,
+  "false_negatives": 107,
+  "true_positives": 13,
+  "training_rows": 26179,
+  "validation_rows": 5610,
+  "test_rows": 5610,
+  "fraud_rate": 0.02139094628198615,
+  "scale_pos_weight": 45.74821428571428,
+  "classification_report": {
+    "0": {
+      "precision": 0.9801668211306765,
+      "recall": 0.9632058287795993,
+      "f1-score": 0.9716123105190629,
+      "support": 5490.0
+    },
+    "1": {
+      "precision": 0.06046511627906977,
+      "recall": 0.10833333333333334,
+      "f1-score": 0.07761194029850746,
+      "support": 120.0
+    },
+    "accuracy": 0.9449197860962567,
+    "macro avg": {
+      "precision": 0.5203159687048732,
+      "recall": 0.5357695810564663,
+      "f1-score": 0.5246121254087852,
+      "support": 5610.0
+    },
+    "weighted avg": {
+      "precision": 0.9604940573905353,
+      "recall": 0.9449197860962567,
+      "f1-score": 0.9524893079475003,
+      "support": 5610.0
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "ip_risk_score",
+      "importance": 0.11780611425638199
+    },
+    {
+      "feature": "hour",
+      "importance": 0.11385055631399155
+    },
+    {
+      "feature": "device_risk_score",
+      "importance": 0.11250708997249603
+    },
+    {
+      "feature": "transaction_type",
+      "importance": 0.10505272448062897
+    },
+    {
+      "feature": "account_age_days",
+      "importance": 0.09478863328695297
+    },
+    {
+      "feature": "merchant_category",
+      "importance": 0.09375792741775513
+    },
+    {
+      "feature": "country",
+      "importance": 0.09314880520105362
+    },
+    {
+      "feature": "transactions_last_24h",
+      "importance": 0.09232762455940247
+    },
+    {
+      "feature": "day_of_week",
+      "importance": 0.0920267179608345
+    },
+    {
+      "feature": "amount",
+      "importance": 0.08473382145166397
+    }
+  ]
+}

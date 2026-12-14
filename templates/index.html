@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FraudGuard AI | Bank Fraud Detection</title>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <span class="brand-dot"></span> FraudGuard <b>AI</b>
+    </div>
+    <div class="nav-right">
+      <span id="apiStatus" class="status"><span class="status-dot"></span> Checking API...</span>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">FINTECH • MACHINE LEARNING • EXPLAINABLE AI</p>
+        <h1>Bank Fraud Detection<br><span>using Machine Learning</span></h1>
+        <p class="hero-text">
+          A complete educational fraud-risk engine that scores transactions,
+          handles severe class imbalance, optimizes decision thresholds,
+          and explains model predictions.
+        </p>
+        <div class="hero-tags">
+          <span>Python</span>
+          <span>Flask</span>
+          <span>XGBoost</span>
+          <span>SHAP</span>
+          <span>HTML/CSS/JS</span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="shield">🛡</div>
+        <h3>Real-Time Fraud Engine</h3>
+        <p>Prototype designed around a target decision latency of <strong>& lt;100ms</strong>.</p>
+        <div class="mini-row"><span>Imbalance</span><b>Scale Pos Weight</b></div>
+        <div class="mini-row"><span>Explainability</span><b>SHAP</b></div>
+        <div class="mini-row"><span>Decisioning</span><b>Optimized Threshold</b></div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card"><span>Dataset Size</span><strong id="datasetSize">--</strong><small>synthetic training benchmark</small></div>
+      <div class="stat-card"><span>Fraud Recall</span><strong id="recallMetric">--</strong><small>selected threshold</small></div>
+      <div class="stat-card"><span>False Positive Rate</span><strong id="fprMetric">--</strong><small>selected threshold</small></div>
+      <div class="stat-card"><span>ROC-AUC</span><strong id="aucMetric">--</strong><small>holdout test set</small></div>
+    </section>
+
+    <section class="dashboard">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">LIVE SCORING</p>
+            <h2>Transaction Details</h2>
+          </div>
+          <span class="pill">MODEL API</span>
+        </div>
+
+        <form id="fraudForm">
+          
+<div class="form-grid">
+  <label>Transaction Amount (₹)
+    <input id="amount" type="number" min="1" step="0.01" placeholder="Enter amount" required>
+  </label>
+
+  <label>Transaction Hour (0–23)
+    <input id="hour" type="number" min="0" max="23" placeholder="Enter hour" required>
+  </label>
+
+  <label>Day of Week
+    <select id="day_of_week" required>
+      <option value="" disabled selected>Select day of week</option>
+      <option value="0">Monday</option>
+      <option value="1">Tuesday</option>
+      <option value="2">Wednesday</option>
+      <option value="3">Thursday</option>
+      <option value="4">Friday</option>
+      <option value="5">Saturday</option>
+      <option value="6">Sunday</option>
+    </select>
+  </label>
+
+  <label>Transaction Type
+    <select id="transaction_type" required>
+      <option value="" disabled selected>Select transaction type</option>
+      <option value="purchase">Purchase</option>
+      <option value="transfer">Transfer</option>
+      <option value="withdrawal">Withdrawal</option>
+      <option value="deposit">Deposit</option>
+      <option value="payment">Payment</option>
+    </select>
+  </label>
+
+  <label>Merchant Category
+    <select id="merchant_category" required>
+      <option value="" disabled selected>Select merchant category</option>
+      <option value="retail">Retail</option>
+      <option value="food">Food</option>
+      <option value="travel">Travel</option>
+      <option value="electronics">Electronics</option>
+      <option value="online">Online</option>
+      <option value="utilities">Utilities</option>
+    </select>
+  </label>
+
+  <label>Transaction Country
+    <select id="country" required>
+      <option value="" disabled selected>Select transaction country</option>
+      <option value="INDIA">India</option>
+      <option value="UNITED STATES">United States</option>
+      <option value="UNITED KINGDOM">United Kingdom</option>
+      <option value="CANADA">Canada</option>
+      <option value="AUSTRALIA">Australia</option>
+      <option value="SINGAPORE">Singapore</option>
+    </select>
+  </label>
+
+  <label>Are you using your regular device?
+    <select id="device_type" required>
+      <option value="" disabled selected>Select device type</option>
+      <option value="regular">Yes, my usual device</option>
+      <option value="new">No, a new device</option>
+      <option value="shared">A shared device</option>
+      <option value="unknown">I don't recognize this device</option>
+    </select>
+  </label>
+
+  <label>What internet connection are you using?
+    <select id="network_type" required> 
+      <option value="" disabled selected>Select network type</option>
+      <option value="home">Home or personal network</option>
+      <option value="mobile">Mobile data</option>
+      <option value="public">Public Wi-Fi</option>
+      <option value="vpn">VPN or proxy</option>
+      <option value="unknown">I'm not sure</option>
+    </select>
+  </label>
+
+  <label>When did you open your bank account?
+    <input id="account_creation_date"
+           type="date"
+           max="{{ current_date }}"
+           required>
+  </label>
+
+  <label>Transactions made in the last 24 hours
+    <input id="transactions_last_24h"
+           type="number"
+           min="0"
+           max="1000"
+           placeholder="Enter number of transactions"
+           required>
+  </label>
+</div>
+
+          <button id="predictBtn" type="submit">
+            Analyze Transaction <span>→</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="panel result-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">MODEL DECISION</p>
+            <h2>Risk Assessment</h2>
+          </div>
+          <span id="resultBadge" class="pill neutral">Waiting</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">◎</div>
+          <h3>Ready to analyze</h3>
+          <p>Submit a transaction to calculate fraud probability.</p>
+        </div>
+
+        <div id="resultState" class="hidden">
+          <div id="riskCircle" class="risk-circle">
+            <strong id="riskValue">0%</strong>
+            <span>fraud probability</span>
+          </div>
+
+          <div id="decisionText" class="decision-text">LOW RISK</div>
+          <p id="latencyText" class="latency-text">Inference latency: -- ms</p>
+
+          <div class="result-block">
+            <div class="block-title">
+              <h3>Risk indicators</h3>
+              <span id="reasonCount"></span>
+            </div>
+            <ul id="reasonsList" class="reason-list"></ul>
+          </div>
+
+          <div class="result-block">
+            <div class="block-title">
+              <h3>SHAP explanation</h3>
+              <span>Top contributors</span>
+            </div>
+            <div id="shapList" class="shap-list"></div>
+          </div>
+
+          <div class="threshold-row">
+            <span>Decision threshold</span>
+            <b id="thresholdValue">--</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">ANALYST VIEW</p>
+          <h2>Recent Scoring Activity</h2>
+        </div>
+        <button id="clearHistory" class="small-button">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Amount</th>
+              <th>Risk</th>
+              <th>Decision</th>
+              <th>Latency</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" class="empty-table">No transactions scored yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="architecture">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">SYSTEM ARCHITECTURE</p>
+          <h2>Transaction → Explainable Decision</h2>
+        </div>
+      </div>
+
+      <div class="architecture-grid">
+        <div class="arch-card"><span>01</span><h3>Transaction</h3><p>Amount, time, merchant, country and device/IP risk signals.</p></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-card"><span>02</span><h3>Preprocessing</h3><p>Numeric encoding and consistent feature preparation.</p></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-card"><span>03</span><h3>XGBoost</h3><p>Imbalance-aware gradient-boosted fraud classifier.</p></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-card"><span>04</span><h3>Decision + SHAP</h3><p>Threshold-optimized decision plus model explanation.</p></div>
+      </div>
+    </section>
+
+   <!-- <section class="roadmap-section">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">INTERNSHIP ROADMAP</p>
+          <h2>How to take this prototype further</h2>
+        </div>
+      </div>
+
+      <div class="roadmap">
+        <div><b>01</b><h3>Basic</h3><p>Logistic Regression, Random Forest, SMOTE and model comparison.</p></div>
+        <div><b>02</b><h3>Intermediate</h3><p>XGBoost, SHAP, Optuna and threshold/cost optimization.</p></div>
+        <div><b>03</b><h3>Advanced</h3><p>FastAPI, Docker, AWS, drift monitoring and Prometheus/Grafana.</p></div>
+        <div><b>04</b><h3>SOTA</h3><p>Graph Neural Networks, online learning and federated learning.</p></div>
+      </div>
+    </section>
+  </main>-->
+
+  <footer>
+    FraudGuard AI • Educational prototype using synthetic data
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
+
+
